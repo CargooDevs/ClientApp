@@ -1,3 +1,9 @@
+/// Where a ride is in its life. The database stores these as text in
+/// `rides.status`.
+///
+/// Normal order:
+/// searching -> driverAssigned -> pickingUp -> inTransit -> delivered.
+/// A ride can be cancelled before it is assigned.
 enum RideStatus {
   searching,
   driverAssigned,
@@ -7,18 +13,26 @@ enum RideStatus {
   cancelled,
   unknown;
 
+  /// Converts the database text into a [RideStatus].
+  ///
+  /// The older names ('requested', 'accepted', 'in_progress', 'completed') are
+  /// still understood so old rows display correctly, but new rows use the
+  /// names in [toDb].
   static RideStatus fromDb(String value) {
     switch (value) {
       case 'searching':
       case 'requested':
         return RideStatus.searching;
       case 'driver_assigned':
+      case 'accepted':
         return RideStatus.driverAssigned;
       case 'picking_up':
         return RideStatus.pickingUp;
       case 'in_transit':
+      case 'in_progress':
         return RideStatus.inTransit;
       case 'delivered':
+      case 'completed':
         return RideStatus.delivered;
       case 'cancelled':
         return RideStatus.cancelled;
@@ -27,6 +41,8 @@ enum RideStatus {
     }
   }
 
+  /// The text to store in `rides.status`. Throws for [unknown], which must
+  /// never be written to the database.
   String toDb() {
     switch (this) {
       case RideStatus.searching:
@@ -46,6 +62,7 @@ enum RideStatus {
     }
   }
 
+  /// Text shown to the user for this status.
   String get label {
     switch (this) {
       case RideStatus.searching:
@@ -66,13 +83,28 @@ enum RideStatus {
   }
 }
 
-/// Tipo de deslocamento: transporte de passageiro ou entrega de carga já
-/// combinada (originada diretamente ou a partir de um [CargoPost] aceite).
-enum RideType { passenger, cargo }
+/// Kind of trip: carrying a passenger, or delivering cargo that was already
+/// agreed (created when a customer accepts an offer on a `CargoPost`).
+/// Stored in `rides.ride_type` as 'passenger' or 'cargo'.
+enum RideType {
+  passenger,
+  cargo;
 
+  /// Converts the database text into a [RideType]
+  /// (old 'standard' rows count as passenger).
+  static RideType fromDb(String? value) =>
+      value == 'cargo' ? RideType.cargo : RideType.passenger;
+
+  /// The text to store in `rides.ride_type`.
+  String toDb() => name;
+}
+
+/// A trip between a customer and a driver. Maps to the `rides` table.
 class Ride {
   final String rideId;
   final String userId;
+
+  /// Null while the ride is still [RideStatus.searching].
   final String? driverId;
   final String pickUp;
   final String dropOff;
@@ -81,6 +113,7 @@ class Ride {
   final RideStatus status;
   final String? convId;
   final RideType rideType;
+  final DateTime? createdAt;
 
   const Ride({
     required this.rideId,
@@ -93,8 +126,12 @@ class Ride {
     this.status = RideStatus.searching,
     this.convId,
     this.rideType = RideType.passenger,
+    this.createdAt,
   });
 
+  /// Builds a [Ride] from a row of the `rides` table. Also used for the JSON
+  /// returned by the database functions `accept_cargo_candidate` and
+  /// `accept_passenger_ride`.
   factory Ride.fromMap(Map<String, dynamic> map) => Ride(
         rideId: map['ride_id'] as String,
         userId: map['user_id'] as String,
@@ -105,8 +142,7 @@ class Ride {
         paymentId: map['payment_id'] as String?,
         status: RideStatus.fromDb(map['status'] as String? ?? 'searching'),
         convId: map['conv_id'] as String?,
-        rideType: (map['ride_type'] as String?) == 'cargo'
-            ? RideType.cargo
-            : RideType.passenger,
+        rideType: RideType.fromDb(map['ride_type'] as String?),
+        createdAt: map['created_at'] != null ? DateTime.tryParse(map['created_at'] as String) : null,
       );
 }

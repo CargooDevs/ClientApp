@@ -147,7 +147,7 @@ begin
     v_post.pickup_address,
     v_post.dropoff_address,
     v_candidate.proposed_price,
-    'driver_assigned',
+    'accepted',
     'cargo'
   )
   returning * into v_ride;
