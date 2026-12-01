@@ -19,27 +19,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _loading = false;
   String? _error;
 
+  /// Creates the Auth account AND the "users" profile row then open home screen.
   Future<void> _register() async {
-    setState(() { _loading = true; _error = null; });
-    try {
-      final response = await SupabaseService.client.auth.signUp(
-        email: _emailController.text.trim(),
+    if (_nameController.text.trim().isEmpty ||
+      _phoneController.text.trim().isEmpty ||
+      _emailController.text.trim().isEmpty ||
+      _passwordController.text.isEmpty){
+      setState(() => _error = "Preencha nome, telefone, e-mail e senha.");
+      return;
+    }
+    setState(() { _loading = true; _error = null;});
+    try{
+      await AuthApi().signUpPassenger(
+        name: _nameController.text,
+        surname: _surnameController.text,
+        email: _emailController.text,
+        phone: _phoneController.text,
         password: _passwordController.text,
-        data: {
-          'name': _nameController.text.trim(),
-          'surname': _surnameController.text.trim(),
-          'phone': _phoneController.text.trim(),
-          'user_type': 'client',
-        },
       );
-      if (response.user != null && mounted) {
+      if(mounted){
         Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
       }
-    } on AuthException catch (e) {
+    } on AuthException catch(e) {
       setState(() => _error = e.message);
-    } catch (_) {
-      setState(() => _error = 'Não foi possível criar a conta. Tente novamente.');
-    } finally {
+    } on StateError catch (e){
+      setState(() => _error = e.message);
+    } catch(_){
+      setState(() => _error = "Não foi possivel criar a conta. Tente Novamente.");
+    } finally{
       if (mounted) setState(() => _loading = false);
     }
   }

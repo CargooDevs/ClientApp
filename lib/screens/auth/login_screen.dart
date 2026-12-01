@@ -20,10 +20,19 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _login() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final response = await SupabaseService.client.auth.signInWithPassword(email: _emailController.text.trim(), password: _passwordController.text);
-      if (response.user != null && mounted) {
+      final auth = AuthApi();
+      await auth.signIn(email: _emailController.text, password: _passwordController.text);
+
+      final profile = await auth.fetchPassengerProfile();
+      if (profile == null){
+        await auth.signOut();
+        setState(() => _error = 'Esta conta não tem perfil de registrado.');
+        return;
+      }
+      if (mounted){
         Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
       }
+
     } on AuthException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {

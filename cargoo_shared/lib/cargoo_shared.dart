@@ -12,6 +12,7 @@ export 'services/supabase_service.dart';
 export 'services/cargo_api.dart';
 export 'services/ride_api.dart';
 export 'services/chat_helper.dart';
+export 'services/auth_api.dart';
 
 export 'widgets/custom_button.dart';
 export 'widgets/custom_text_field.dart';
