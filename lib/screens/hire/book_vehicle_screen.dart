@@ -1,9 +1,10 @@
+/*
 import 'package:material_ui/material_ui.dart';
 import 'package:cargoo_shared/cargoo_shared.dart';
 import '../history/history_screen.dart';
 
 class BookVehicleScreen extends StatefulWidget {
-  final Vehicle vehicle;
+  final VehicleTypeModel vehicle;
   const BookVehicleScreen({super.key, required this.vehicle});
 
   @override
@@ -100,3 +101,4 @@ class _BookVehicleScreenState extends State<BookVehicleScreen> {
     );
   }
 }
+*/

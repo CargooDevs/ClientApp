@@ -1,12 +1,11 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-import '../models/core_models.dart';
-import '../models/post.dart';
-import '../models/ride.dart';
+import '../models/post_model.dart';
+import '../models/ride_model.dart';
 import 'supabase_service.dart';
+import '../models/vehicletype_model.dart';
 
 /// Everything the customer fills in when publishing a cargo request.
-class CreateCargoPostRequest {
+class CreatePostRequest {
   final String title;
   final String description;
   final double? cargoWeightKg;
@@ -19,7 +18,7 @@ class CreateCargoPostRequest {
   final String pickupAddress;
   final String dropoffAddress;
 
-  const CreateCargoPostRequest({
+  const CreatePostRequest({
     required this.title,
     required this.description,
     required this.cargoWeightKg,
@@ -33,11 +32,11 @@ class CreateCargoPostRequest {
 
 /// One offer shown to the customer: the offer itself plus the driver's name
 /// and rating (null if the profile could not be matched).
-class CargoCandidateOffer {
+class PostCandidateOffer {
   final PostCandidate candidate;
   final OfferDriverProfile? driver;
 
-  const CargoCandidateOffer({required this.candidate, this.driver});
+  const PostCandidateOffer({required this.candidate, this.driver});
 }
 
 /// Supabase calls for the cargo marketplace.
@@ -48,28 +47,28 @@ class CargoCandidateOffer {
 ///
 /// Access rules (who may see or change what) are enforced by the database
 /// policies, not by this code.
-class CargoApi {
+class PostApi {
   final SupabaseClient _client;
 
-  CargoApi({SupabaseClient? client})
+  PostApi({SupabaseClient? client})
       : _client = client ?? SupabaseService.client;
 
   /// Loads all vehicle types (readable by everyone, even signed out).
-  Future<List<VehicleType>> loadVehicleTypes() async {
+  Future<List<VehicleTypeModel>> loadVehicleTypes() async {
     final rows = await _client.from('vehicle_types').select();
-    return rows.map(VehicleType.fromMap).toList();
+    return rows.map(VehicleTypeModel.fromMap).toList();
   }
 
   /// Publishes a new cargo request for the signed-in customer. The post
   /// starts as `open`, so active drivers can immediately see it and send
   /// offers. Throws if nobody is signed in or the addresses/weight are invalid.
-  Future<CargoPost> createPost(CreateCargoPostRequest request) async {
+  Future<PostModel> createPost(CreatePostRequest request) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw StateError('É necessário iniciar sessão para publicar uma carga.');
     }
 
-    final pickupAddress = request.pickupAddress.trim();
+    final pickupAddress = request.pickupAddress.trim(); 
     final dropoffAddress = request.dropoffAddress.trim();
     if (pickupAddress.isEmpty || dropoffAddress.isEmpty) {
       throw ArgumentError('Informe os locais de coleta e entrega.');
@@ -103,11 +102,11 @@ class CargoApi {
         .select()
         .single();
 
-    return CargoPost.fromMap(row);
+    return PostModel.fromMap(row);
   }
 
   /// The signed-in customer's own cargo posts, newest first.
-  Future<List<CargoPost>> fetchMyPosts() async {
+  Future<List<PostModel>> fetchMyPosts() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw StateError('É necessário iniciar sessão para ver as suas cargas.');
@@ -118,20 +117,20 @@ class CargoApi {
         .eq('user_id', userId)
         .eq('category', 'cargo')
         .order('created_at', ascending: false);
-    return rows.map(CargoPost.fromMap).toList();
+    return rows.map(PostModel.fromMap).toList();
   }
 
   /// Open cargo posts that a driver can bid on, newest first.
   /// The database only returns rows to active drivers, so a customer or a
   /// pending driver gets an empty list.
-  Future<List<CargoPost>> fetchOpenPosts() async {
+  Future<List<PostModel>> fetchOpenPosts() async {
     final rows = await _client
         .from('posts')
         .select()
         .eq('status', 'open')
         .eq('category', 'cargo')
         .order('created_at', ascending: false);
-    return rows.map(CargoPost.fromMap).toList();
+    return rows.map(PostModel.fromMap).toList();
   }
 
   /// Driver sends a price offer for a post. Only one offer per post is
@@ -201,7 +200,7 @@ class CargoApi {
   /// Live list of the PENDING offers on one of the customer's posts, each with
   /// the driver's name and rating. Emits again whenever an offer is added or
   /// changes, so the screen updates by itself.
-  Stream<List<CargoCandidateOffer>> watchPendingOffers(String postId) {
+  Stream<List<PostCandidateOffer>> watchPendingOffers(String postId) {
     return _client
         .from('post_candidates')
         .stream(primaryKey: ['candidate_id'])
@@ -211,11 +210,11 @@ class CargoApi {
           .map(PostCandidate.fromMap)
           .where((offer) => offer.status == 'pending')
           .toList();
-      if (candidates.isEmpty) return <CargoCandidateOffer>[];
+      if (candidates.isEmpty) return <PostCandidateOffer>[];
 
       final profiles = await _loadOfferProfiles(postId);
       return candidates
-          .map((candidate) => CargoCandidateOffer(
+          .map((candidate) => PostCandidateOffer(
                 candidate: candidate,
                 driver: profiles[candidate.driverId],
               ))

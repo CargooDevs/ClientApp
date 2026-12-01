@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../models/ride.dart';
+import '../models/ride_model.dart';
 import 'supabase_service.dart';
 
 /// Supabase calls for passenger rides.

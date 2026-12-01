@@ -1,3 +1,4 @@
+/*
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:cargoo_shared/cargoo_shared.dart';
@@ -171,3 +172,4 @@ class _BrowseVehiclesScreenState extends State<BrowseVehiclesScreen> {
     );
   }
 }
+*/

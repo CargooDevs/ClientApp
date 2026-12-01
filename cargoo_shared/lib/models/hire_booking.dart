@@ -1,3 +1,4 @@
+/// Ignore for now
 /// A vehicle hire (rental with driver) booking. Maps to `hire_bookings`.
 ///
 /// Pricing is either hourly or daily, never both (database check

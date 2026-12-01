@@ -17,9 +17,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _weightController = TextEditingController();
-  final _cargoApi = CargoApi();
-  VehicleType? _selectedType;
-  List<VehicleType> _vehicleTypes = [];
+  final _postApi = PostApi();
+  VehicleTypeModel? _selectedType;
+  List<VehicleTypeModel> _vehicleTypes = [];
   bool _needsHelper = false;
   bool _isFragile = false;
   bool _loading = true;
@@ -56,7 +56,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       _loadError = null;
     });
     try {
-      final vehicleTypes = await _cargoApi.loadVehicleTypes();
+      final vehicleTypes = await _postApi.loadVehicleTypes();
       if (vehicleTypes.isEmpty) {
         throw StateError('Não há tipos de veículo configurados no servidor.');
       }
@@ -89,8 +89,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
     setState(() => _publishing = true);
     try {
-      final post = await _cargoApi.createPost(
-        CreateCargoPostRequest(
+      final post = await _postApi.createPost(
+        CreatePostRequest(
           title: _titleController.text,
           description: _descriptionController.text,
           cargoWeightKg: cargoWeightKg,

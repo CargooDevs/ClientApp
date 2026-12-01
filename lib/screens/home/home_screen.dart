@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cargoo_shared/cargoo_shared.dart';
 import '../cargo/create_post_screen.dart';
 import '../ride/request_ride_screen.dart';
-import '../hire/browse_vehicles_screen.dart';
+//import '../hire/browse_vehicles_screen.dart';
 import '../history/history_screen.dart';
 import '../profile/profile_screen.dart';
 
@@ -65,6 +65,7 @@ class _HomeTab extends StatelessWidget {
             subtitle: 'Transporte de passageiro, motorista atribuído na hora',
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RequestRideScreen())),
           ),
+          /** 
           const SizedBox(height: 14),
           _ServiceCard(
             icon: Icons.time_to_leave_outlined,
@@ -73,6 +74,7 @@ class _HomeTab extends StatelessWidget {
             subtitle: 'Por hora ou por dia, com ou sem motorista',
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BrowseVehiclesScreen())),
           ),
+          */
         ]),
       ),
     );

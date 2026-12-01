@@ -8,7 +8,7 @@
 // ---------------------------------------------------------------------------
 
 /// A payment record. Maps to the `payments` table.
-class Payment {
+class PaymentModel {
   final String paymentId;
   final double amount;
 
@@ -23,7 +23,7 @@ class Payment {
   final String type;
   final DateTime? date;
 
-  const Payment({
+  const PaymentModel({
     required this.paymentId,
     required this.amount,
     this.method = 'cash',
@@ -32,8 +32,8 @@ class Payment {
     this.date,
   });
 
-  /// Builds a [Payment] from a row of the `payments` table.
-  factory Payment.fromMap(Map<String, dynamic> map) => Payment(
+  /// Builds a [PaymentModel] from a row of the `payments` table.
+  factory PaymentModel.fromMap(Map<String, dynamic> map) => PaymentModel(
         paymentId: map['payment_id'] as String,
         amount: (map['amount'] as num?)?.toDouble() ?? 0,
         method: map['method'] as String? ?? 'cash',

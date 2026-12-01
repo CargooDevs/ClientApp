@@ -5,7 +5,7 @@ import 'package:cargoo_shared/cargoo_shared.dart';
 import '../ride/ride_tracking_screen.dart';
 
 class PostCandidatesScreen extends StatefulWidget {
-  final CargoPost post;
+  final PostModel post;
   const PostCandidatesScreen({super.key, required this.post});
 
   @override
@@ -13,9 +13,9 @@ class PostCandidatesScreen extends StatefulWidget {
 }
 
 class _PostCandidatesScreenState extends State<PostCandidatesScreen> {
-  final _cargoApi = CargoApi();
-  List<CargoCandidateOffer> _candidates = [];
-  StreamSubscription<List<CargoCandidateOffer>>? _offersSubscription;
+  final _postApi = PostApi();
+  List<PostCandidateOffer> _candidates = [];
+  StreamSubscription<List<PostCandidateOffer>>? _offersSubscription;
   bool _accepting = false;
   String? _loadError;
 
@@ -29,7 +29,7 @@ class _PostCandidatesScreenState extends State<PostCandidatesScreen> {
     _offersSubscription?.cancel();
     setState(() => _loadError = null);
     _offersSubscription =
-        _cargoApi.watchPendingOffers(widget.post.postId).listen((offers) {
+        _postApi.watchPendingOffers(widget.post.postId).listen((offers) {
       if (mounted) setState(() => _candidates = offers);
     }, onError: (Object error, StackTrace stackTrace) {
       if (mounted) {
@@ -41,10 +41,10 @@ class _PostCandidatesScreenState extends State<PostCandidatesScreen> {
     });
   }
 
-  Future<void> _accept(CargoCandidateOffer offer) async {
+  Future<void> _accept(PostCandidateOffer offer) async {
     setState(() => _accepting = true);
     try {
-      final ride = await _cargoApi.acceptOffer(offer.candidate.candidateId);
+      final ride = await _postApi.acceptOffer(offer.candidate.candidateId);
 
       if (mounted) {
         Navigator.of(context).pushReplacement(
