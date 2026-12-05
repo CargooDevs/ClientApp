@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/geo.dart';
 import '../models/ride_model.dart';
 import 'supabase_service.dart';
 
@@ -16,10 +17,16 @@ class RideApi {
 
   /// Customer asks for a ride. The ride is created as `searching` with no
   /// driver; the database rejects any other starting state.
+  ///
+  /// [pickupPoint] and [dropoffPoint] are the map positions of the two
+  /// places. They are what distance-based driver matching uses, so pass them
+  /// whenever you have them; the text addresses are only labels.
   Future<Ride> requestPassengerRide({
     required String pickUp,
     required String dropOff,
     required double totalFare,
+    GeoPoint? pickupPoint,
+    GeoPoint? dropoffPoint,
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
@@ -31,6 +38,10 @@ class RideApi {
     if (!totalFare.isFinite || totalFare < 0) {
       throw ArgumentError.value(totalFare, 'totalFare', 'Preço inválido.');
     }
+    if ((pickupPoint != null && !pickupPoint.isValid) ||
+        (dropoffPoint != null && !dropoffPoint.isValid)) {
+      throw ArgumentError('Localização inválida.');
+    }
 
     final row = await _client
         .from('rides')
@@ -41,6 +52,14 @@ class RideApi {
           'total_fare': totalFare,
           'status': RideStatus.searching.toDb(),
           'ride_type': RideType.passenger.toDb(),
+          if (pickupPoint != null) ...{
+            'pickup_lat': pickupPoint.lat,
+            'pickup_lng': pickupPoint.lng,
+          },
+          if (dropoffPoint != null) ...{
+            'dropoff_lat': dropoffPoint.lat,
+            'dropoff_lng': dropoffPoint.lng,
+          },
         })
         .select()
         .single();
